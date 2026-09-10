@@ -8,12 +8,12 @@ public class Movimentacao {
     private String data;
     private String hora;
     private String tipo_operacao;
-    private float valor;
+    private double valor;
     private DateTimeFormatter formatoData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private DateTimeFormatter formatoHora = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     // Construtor do objeto
-    public Movimentacao(String tipo_operacao, float valor) {
+    public Movimentacao(String tipo_operacao, double valor) {
         this.data = LocalDate.now().format(formatoData);
         this.hora = LocalTime.now().format(formatoHora);
         this.tipo_operacao = tipo_operacao;

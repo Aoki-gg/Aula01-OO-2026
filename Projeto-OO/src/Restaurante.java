@@ -1,126 +1,136 @@
 
-import java.util.ArrayList;
 
 public class Restaurante {
 
-    private ArrayList<Usuario> usuarios;
-    private ArrayList<Funcionario> funcionarios;
-
+    private GerenciarUsuarios usuarios;
+    private GerenciarFuncionarios funcionarios;
+    private ListaPedidos pedidos;
+    private Cardapio cardapio;
+    
     // Construtor do objeto
     public Restaurante() {
-        this.usuarios = new ArrayList<>();
-        this.funcionarios = new ArrayList<>();
+        this.usuarios = new GerenciarUsuarios();
+        this.funcionarios = new GerenciarFuncionarios();
+        this.pedidos = new ListaPedidos();
+        this.cardapio = new Cardapio();
     }
 
-    // Métodos do objeto
+
+    // Métodos relacionados ao Usuario
     public boolean cadastrarUsuario(String nome, String telefone, String email, String cpf) {
-        if (this.validarCadastroUsuario(email, cpf)) {
-            this.usuarios.add(new Usuario(nome, telefone, email, cpf));
-            return true;
-        }
-
-        return false;
+        return this.usuarios.cadastrarUsuario(nome, telefone, email, cpf);
     }
 
-    public boolean cadastrarFuncionario(String nome, String telefone, String email, String cpf, String cargo, String turno, float salario) {
-        if (this.validarCadastroFuncionario(email, cpf)) {
-            this.funcionarios.add(new Funcionario(nome, telefone, email, cpf, cargo, turno, salario));
-            return true;
-        }
-
-        return false;
+    public boolean depositar(String cpf, double valor) {
+        return this.usuarios.depositar(cpf, valor);
     }
 
-    public String listarUsuarios() {
-        String str = "";
-
-        for (Usuario usuario : this.usuarios) {
-            str += "\n" + usuario;
-        }
-
-        return str;
-    }
-
-    public String listarFuncionarios() {
-        String str = "";
-
-        for (Funcionario funcionario : this.funcionarios) {
-            str += "\n" + funcionario;
-        }
-
-        return str;
-    }
-
-    public boolean depositar(String cpf, float valor) {
-        Usuario usuario = consultarUsuario(cpf);
-
-        if (usuario != null) {
-            usuario.addCredito(valor);
-            return true;
-        }
-
-        return false;
-    }
-
-    public boolean consumir(String cpf, float valor) {
-        Usuario usuario = consultarUsuario(cpf);
-
-        if (usuario != null && usuario.saldoAtual() >= valor) {
-            usuario.consumir(valor);
-            return true;
-        }
-
-        return false;
-    }
-
-    public String gerarExtrato(String cpf) {
-        Usuario usuario = consultarUsuario(cpf);
-
-        if (usuario != null) {
-            return usuario.gerarExtrato();
-        }
-
-        return "";
-    }
-
-    // Métodos auxiliares
-    private boolean validarCadastroUsuario(String email, String cpf) {
-        for (Usuario usuario : this.usuarios) {
-            if (usuario.getEmail().equals(email) || usuario.getCpf().equals(cpf)) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private boolean validarCadastroFuncionario(String email, String cpf) {
-        for (Funcionario funcionario : this.funcionarios) {
-            if (funcionario.getEmail().equals(email) || funcionario.getCpf().equals(cpf)) {
-                return false;
-            }
-        }
-
-        return true;
+    public boolean consumir(String cpf, double valor) {
+        return this.usuarios.consumir(cpf, valor);
     }
 
     public Usuario consultarUsuario(String cpf) {
-        for (Usuario usuario : this.usuarios) {
-            if (usuario.getCpf().equals(cpf)) {
-                return usuario;
-            }
-        }
+        return this.usuarios.consultarUsuario(cpf);
+    }
 
-        return null;
+    public String gerarExtrato(String cpf) {
+        return this.usuarios.gerarExtrato(cpf);
+    }
+
+    public String listarUsuarios() {
+        return this.usuarios.listarUsuarios();
+    }
+
+
+    //Metodos relacionados ao Funcionario
+    public boolean cadastrarFuncionario(String nome, String telefone, String email, String cpf, String cargo, String turno, double salario) {
+        return this.funcionarios.cadastrarFuncionario(nome, telefone, email, cpf, cargo, turno, salario);
     }
 
     public Funcionario consultarFuncionario(String cpf) {
-        for (Funcionario funcionario : this.funcionarios) {
-            if (funcionario.getCpf().equals(cpf)) {
-                return funcionario;
-            }
+        return this.funcionarios.consultarFuncionario(cpf);
+    }
+
+    public String listarFuncionarios() {
+        return this.funcionarios.listarFuncionarios();
+    }
+
+
+    //Metodos relacionados ao cardapio
+    public String adicionarItemCardapio(String nome, double valor){
+        if (valor <= 0){
+            return "Falha ao cadastrar: Valor invalido";
         }
 
-        return null;
+        boolean produto = this.cardapio.adicionarProduto(nome, valor);
+
+        if (produto == false){
+            return "Falha ao cadastrar: Nome do produto ja cadastrado";
+        }
+
+        else{
+            return "Produto cadastrado com sucesso";
+        }
+    }
+
+    public boolean removerItemCardapio(int codigo) {
+        return this.cardapio.removerProduto(codigo);
+    }
+
+    public boolean aplicarDesconto(int codigo, double valor){
+        return this.cardapio.aplicarDesconto(codigo, valor);
+    }
+
+    public String mostrarCardapio(){
+        return this.cardapio.toString();
+    }
+
+
+    //Metodos relacionados aos pedidos
+    public String criarPedido(String cpf){
+        if (this.consultarUsuario(cpf) == null){
+            return "Usuario não encontrado";
+        }
+        
+        return this.pedidos.criarPedido(cpf);
+    }
+
+    public boolean fecharPedido(int comanda){
+        return this.pedidos.fecharPedido(comanda);
+    }
+
+    public String adicionarItemPedido(int comanda, int codigo){
+        Produto produtoCardapio = this.cardapio.buscarProduto(codigo);
+        
+        if (produtoCardapio == null) {
+            return "Produto não cadastrado no cardapio";
+        }
+        
+        Pedido pedido = this.buscarPedido(comanda);
+        
+        if (pedido == null){
+            return "Pedido não encontrado";
+        }
+        
+        pedido.adicionarItem(produtoCardapio);
+        
+        return "Item adicionado ao pedido";
+    }
+
+    public boolean removerItemPedido(int comanda, int codigo) {
+        return this.pedidos.removerItemPedido(comanda, codigo);
+    }
+
+    public String mostrarPedido(int comanda){
+        return this.pedidos.mostrarPedido(comanda);
+    }
+
+    public String pedidosAbertos(){
+        return this.pedidos.listarPedidos();
+    }
+
+    public Pedido buscarPedido(int comanda){
+        return this.pedidos.buscarPedido(comanda);
     }
 }
+

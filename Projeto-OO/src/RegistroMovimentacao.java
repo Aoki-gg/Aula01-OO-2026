@@ -11,7 +11,7 @@ public class RegistroMovimentacao {
     }
 
     // Registro de nova movimentação
-    public void registrar(String tipoOperação, float valor) {
+    public void registrar(String tipoOperação, double valor) {
         this.movimentacoes.add(new Movimentacao(tipoOperação, valor));
 
     }

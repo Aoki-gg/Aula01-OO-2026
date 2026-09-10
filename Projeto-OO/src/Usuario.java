@@ -4,9 +4,10 @@ public class Usuario {
     private String nome;
     private String telefone;
     private String email;
-    private float creditos;
+    private double creditos;
     private String cpf;
     private RegistroMovimentacao movimentacoes = new RegistroMovimentacao();
+
 
     // Construtor do objeto
     public Usuario(String nome, String telefone, String email, String cpf) {
@@ -46,16 +47,16 @@ public class Usuario {
     }
 
     // Métodos que pertence ao objeto
-    public void addCredito(float creditos) {
+    public void addCredito(double creditos) {
         this.creditos += creditos;
         this.movimentacoes.registrar("Deposito", creditos);
     }
 
-    public float saldoAtual() {
+    public double saldoAtual() {
         return this.creditos;
     }
 
-    public void consumir(float creditos) {
+    public void consumir(double creditos) {
         this.creditos -= creditos;
         this.movimentacoes.registrar("Compra", creditos);
     }

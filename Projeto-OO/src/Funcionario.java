@@ -6,11 +6,11 @@ public class Funcionario {
     private String telefone;
     private String email;
     private String cargo;
-    private float salario;
+    private double salario;
     private String turno;
 
     //Construtor do objeto
-    public Funcionario(String nome, String telefone, String email, String cpf, String cargo, String turno, float salario) {
+    public Funcionario(String nome, String telefone, String email, String cpf, String cargo, String turno, double salario) {
         this.nome = nome;
         this.telefone = telefone;
         this.email = email;
@@ -20,6 +20,17 @@ public class Funcionario {
         this.salario = salario;
 
     }
+
+
+    public Funcionario(String telefone, String email, String cpf, String cargo, String turno, double salario) {
+        this.telefone = telefone;
+        this.email = email;
+        this.cpf = cpf;
+        this.cargo = cargo;
+        this.turno = turno;
+        this.salario = salario;
+    }
+
 
     // Getters e Setters
     public String getNome() {
@@ -72,12 +83,12 @@ public class Funcionario {
 
     }
 
-    public float getSalario() {
+    public double getSalario() {
         return this.salario;
 
     }
 
-    public void setSalario(float salario) {
+    public void setSalario(double salario) {
         this.salario = salario;
 
     }
